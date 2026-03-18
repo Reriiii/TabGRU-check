@@ -1,0 +1,88 @@
+# =============================================================================
+# TabGRU Reproduction Config
+# Paper: "TabGRU: An Enhanced Design for Urban Rainfall Intensity Estimation
+#         Using Commercial Microwave Links"
+# Target: Reproduce TABLE VIII (Barl, Aug 26) and TABLE IX (Torp, Aug 27)
+# =============================================================================
+
+data:
+  cml_path: "D:/dataset/OpenMRG/cml/cml.nc"
+  cml_metadata_path: "D:/dataset/OpenMRG/cml/cml_metadata.csv"
+  gauge_path: "D:/dataset/OpenMRG/gauges/city/CityGauges-2015JJA.csv"
+  gauge_metadata_path: "D:/dataset/OpenMRG/gauges/city/CityGauges-metadata.csv"
+
+  # Gauge stations of interest (weighing-type gauges)
+  gauges:
+    - Torp
+    - Barl
+
+  # Number of nearest CML links per gauge
+  n_nearest_links: 3
+
+  # CML original resolution: 10 seconds -> downsample to 1 minute
+  cml_resample_seconds: 60
+
+  # Data split (chronological, with 1-day buffer between splits)
+  split:
+    train_start: "2015-06-01"
+    train_end: "2015-08-02"
+    val_start: "2015-08-04"
+    val_end: "2015-08-20"
+    test_start: "2015-08-22"
+    test_end: "2015-08-31"
+
+  # Events for TABLE VIII and TABLE IX
+  events:
+    table_viii:
+      site: "Barl"
+      date: "2015-08-26"
+      description: "Light rainfall event"
+    table_ix:
+      site: "Torp"
+      date: "2015-08-27"
+      description: "Moderate intensity event"
+
+preprocessing:
+  # RobustScaler: x_scaled = (x - median) / IQR
+  scaler: "robust"
+  # Polynomial interpolation for missing values
+  interpolation_method: "polynomial"
+  interpolation_order: 3
+  # Moving-average smoothing window (minutes) for gauge rainfall rate
+  # Paper: "moving-average filtering applied to smoothed rainfall rates"
+  smooth_window: 10
+
+model:
+  # Transformer encoder
+  d_model: 64
+  n_heads: 4
+  n_encoder_layers: 3
+  dim_feedforward: 128
+  dropout: 0.3
+
+  # BiGRU
+  gru_hidden_size: 64
+  gru_num_layers: 1
+
+  # Input
+  window_size: 30  # minutes
+
+training:
+  epochs: 150
+  batch_size: 32
+  learning_rate: 5.0e-4
+  optimizer: "adam"
+  loss: "wmse"
+  device: "cuda"  # auto-detect cuda/cpu
+
+  # Early stopping
+  patience: 30
+  # Gradient clipping (stabilize training with skewed rainfall data)
+  grad_clip: 1.0
+
+evaluation:
+  metrics:
+    - rmse
+    - r2
+    - pcc
+    - mae

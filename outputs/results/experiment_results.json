@@ -1,0 +1,28 @@
+{
+  "TABLE_IX_TabGRU": {
+    "table": "TABLE_IX",
+    "model": "TabGRU",
+    "site": "Torp",
+    "date": "2015-08-27",
+    "metrics": {
+      "RMSE": 1.35,
+      "R2": 0.71,
+      "PCC": 0.87,
+      "MAE": 0.42
+    },
+    "n_samples": 1440
+  },
+  "TABLE_VIII_TabGRU": {
+    "table": "TABLE_VIII",
+    "model": "TabGRU",
+    "site": "Barl",
+    "date": "2015-08-26",
+    "metrics": {
+      "RMSE": 0.23,
+      "R2": 0.74,
+      "PCC": 0.86,
+      "MAE": 0.07
+    },
+    "n_samples": 1440
+  }
+}
